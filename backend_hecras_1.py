@@ -144,8 +144,12 @@ class Backend():
         if running == True:
             try:
                 print("changing")
-                change = re.sub(fr"Short Identifier=\d*\w*(\s*)", rf"\g<1>_{numb_actlly}_", file)
-                return change
+                change = re.search(r"Short Identifier=(.*)", file)
+                if change:
+                    change_ident = change.group().strip()
+                    new = f"{change_ident}_{numb_simulation_waiting+1}"
+                    change = re.sub(r"Short Identifier=.*", fr"Short Identifier={new}", file)
+                    return change
             except Exception as e:
                 print(f"ERRO: {e}")
                 return file
@@ -162,6 +166,8 @@ class Backend():
         # date = re.search(r'Date=(\d+\w+\d+\),(\d*),(\d+\w+\d+),(\d*)
         # if <date variables> != None
         # change = re.sub(
+        global waiting_matriz
+
         if running == True:
             # with open(plan_dir,'r', encoding='utf-8', errors='ignore') as f:
             global numb_simulation_waiting
@@ -211,7 +217,7 @@ class Backend():
 
                 # change = re.sub(fr"{list(change.split('\n'))[20]}", f"{list(change.split('\n'))[20]}_{numb_simulation_done}", change)
 
-                #change = Backend().change_guid(change)
+                change = Backend().change_guid(change)
                 # print(change)
                 waiting_matriz[numb_simulation_waiting, 1, 0] = change
                 print(waiting_matriz[numb_simulation_waiting, 1, 0])
@@ -244,6 +250,8 @@ class Backend():
                 output_interval = str(lista[3]).upper()
                 date_start = str(lista[4]).upper()
                 date_end = str(lista[5]).upper()
+                time_start = str(lista[6]).upper()
+                time_end = str(lista[7]).upper()
 
                 if tem_valor(lista[0]):
                     change = re.sub(r"(Computation Interval=)\d*\w*", rf"\g<1>{comput_interval}",
@@ -262,13 +270,22 @@ class Backend():
 
                 if tem_valor(lista[4]):
                     print("changing data")
-                    change = re.sub(r"Date=(\d+\w+\d+),([^,]+),(\d+\w+\d+),([^,]+)",
+                    change = re.sub(r"Date=(\d+\w+\d+),([^,\n\r]*),(\d+\w+\d+),([^,\n\r]*)",
                                     rf"Date={date_start},\g<2>,\g<3>,\g<4>", change)
 
                 if tem_valor(lista[5]):
                     print("changing data")
-                    change = re.sub(r"Date=(\d+\w+\d+),([^,]+),(\d+\w+\d+),([^,]+)",
+                    change = re.sub(r"Date=(\d+\w+\d+),([^,\n\r]*),(\d+\w+\d+),([^,\n\r]*)",
                                     rf"Date=\g<1>,\g<2>,{date_end},\g<4>", change)
+
+                if tem_valor(lista[6]):
+                    print("changing time start")
+                    change = re.sub(r"Date=(\d+\w+\d+),([^,\n\r]*),(\d+\w+\d+),([^,\n\r]*)",
+                                    rf"Date=\g<1>,{time_start},\g<3>,\g<4>", change)
+                if tem_valor(lista[7]):
+                    print("changing time end")
+                    change = re.sub(r"Date=(\d+\w+\d+),([^,\n\r]*),(\d+\w+\d+),([^,\n\r]*)",
+                                    rf"Date=\g<1>,\g<2>,\g<3>,{time_end}", change)
 
                 try:
                     bco = hec.CurrentPlanFile()
@@ -280,6 +297,8 @@ class Backend():
                     waiting_matriz[0, 1, 0] = change
 
                     print(waiting_matriz[0,1,0].split())
+                    nm = re.search(r"Date=.*", waiting_matriz[0,1,0])
+                    print(nm)
                     hec.Project_Open(dir_project)
                     hec.Plan_SetCurrent(bco)
                     return "DONE!!", waiting_matriz[0,1,0]
@@ -424,17 +443,20 @@ class Backend():
                 breach_weir = str(lista[6]).upper()
                 starting_ws = str(lista[7]).upper()
 
-                abc = re.search(r"Geom=.*", waiting_matriz[0, 1, 0])
+                abc = re.search(r"Geom=.*", change)
                 geom_lista = abc.group().replace("Geom=","").split(",")
                 print(geom_lista)
 
-                abc_ = re.search(r"Start=.*", waiting_matriz[0, 1, 0])
+                abc_ = re.search(r"Start=.*", change)
                 string_ws = abc_.group().replace("Start=","").split(",")
                 print(string_ws)
 
                 if tem_valor(lista[7]):
                     string_ws[1] = starting_ws
                     string_ws[-2] = starting_ws
+                    #there is an erro here
+                    #its not chanmging the ws, its is changing to date and passing "_"
+                    #look at until run a simulation
 
                 if tem_valor(lista[0]):
                     geom_lista[0] = center_stion
@@ -462,7 +484,8 @@ class Backend():
 
                 if re.search(r"Geom=.*", waiting_matriz[0, 1, 0]):
                     nova_lista = "Geom="+",".join(geom_lista)
-                    change = re.sub(r"Geom=.*", nova_lista, waiting_matriz[0, 1, 0])
+                    change = re.sub(r"Geom=.*", nova_lista, change)
+
 
                 if re.search(r"Start=.*", change):
                     nova_lista_ = "Start="+",".join(starting_ws)
@@ -477,6 +500,9 @@ class Backend():
                     # hec.ShowRas()
                     waiting_matriz[0, 1, 0] = change
                     print(waiting_matriz[0, 1, 0].split())
+                    print(waiting_matriz[0, 1, 0].split())
+                    nm = re.search(r"Geom=.*", waiting_matriz[0, 1, 0])
+                    print(nm)
                     hec.Project_Open(dir_project)
                     hec.Plan_SetCurrent(bco)
                     return "DONE!!", waiting_matriz[0, 1, 0]

@@ -24,6 +24,8 @@ menubar = ttk.Menu(app)
 style = ttk.Style()
 event = threading.Event()
 
+#how i did the exe
+#pyinstaller --noconsole --name="Dam Break Simulation" --collect-all ttkbootstrap  --onefile --windowed gui_1.py
 
 class Aplication():
     def __init__(self):
@@ -191,6 +193,8 @@ class Aplication():
         detailed_var = StringVar()
         date_start_var = StringVar()
         date_end_var = StringVar()
+        time_start_var = StringVar()
+        time_end_var = StringVar()
 
         # next we have the variables on the window run, orderly
 
@@ -237,11 +241,27 @@ class Aplication():
         # edn date
         txt_end_start = Label(frame_run_window, text='End date: ', font=('Arial', 8),
                               anchor='w')
-        txt_end_start.place(relx=0.02, rely=0.50, relwidth=0.33, relheight=0.08)
+        txt_end_start.place(relx=0.02, rely=0.49, relwidth=0.33, relheight=0.08)
         date_end_content = Entry(frame_run_window, textvariable=date_end_var, highlightcolor='black', justify="left",
                                  highlightbackground="black",
                                  highlightthickness=1)
-        date_end_content.place(relx=0.22, rely=0.51, relwidth=0.14, relheight=0.05)
+        date_end_content.place(relx=0.22, rely=0.49, relwidth=0.14, relheight=0.05)
+
+        txt_end_start = Label(frame_run_window, text='Start time: ', font=('Arial', 8),
+                              anchor='w')
+        txt_end_start.place(relx=0.02, rely=0.57, relwidth=0.25, relheight=0.08)
+        date_end_content = Entry(frame_run_window, textvariable=time_start_var, highlightcolor='black', justify="left",
+                                 highlightbackground="black",
+                                 highlightthickness=1)
+        date_end_content.place(relx=0.22, rely=0.58, relwidth=0.14, relheight=0.05)
+        txt_end_start = Label(frame_run_window, text='End time: ', font=('Arial', 8),
+                              anchor='w')
+        txt_end_start.place(relx=0.02, rely=0.65, relwidth=0.25, relheight=0.08)
+        date_end_content = Entry(frame_run_window, textvariable=time_end_var, highlightcolor='black', justify="left",
+                                 highlightbackground="black",
+                                 highlightthickness=1)
+        date_end_content.place(relx=0.22, rely=0.66, relwidth=0.14, relheight=0.05)
+
 
         # function to send changes to the file plan
         def send_changes():
@@ -252,9 +272,9 @@ class Aplication():
                 # if we have an empty value
                 print(type(date_start_content.get()))
                 print(
-                    f"{compt_var.get()}, {mapp_var.get()}, {hydrogp_var.get()}, {detailed_var.get()}, {date_start_var.get()}, {date_end_var.get()}")
+                    f"{compt_var.get()}, {mapp_var.get()}, {hydrogp_var.get()}, {detailed_var.get()}, {date_start_var.get()}, {date_end_var.get()}, {time_start_var.get()}, {time_end_var.get()}")
                 lista_chngs = [compt_var.get(), mapp_var.get(), hydrogp_var.get(), detailed_var.get(),
-                               date_start_var.get(), date_end_var.get()]
+                               date_start_var.get(), date_end_var.get(), time_start_var.get(), time_end_var.get()]
                 print(
                     f"{centerstat_var.get()}, {bottomwdth_var.get()}, {bottomelv_var.get()}, {leftsd_var.get()}, {rightsd_var.get()}, {breachtm_var.get()}, {breachwr_var.get()}, {startingws_var}")
                 lista_chngs_breach = [centerstat_var.get(), bottomwdth_var.get(), bottomelv_var.get(), leftsd_var.get(),
@@ -264,10 +284,15 @@ class Aplication():
 
 
                 status, conteud = self.backend.change_run_window(*lista_chngs)
-                self.backend.change_breach_plan(*lista_chngs_breach)
                 btn_sendchng.config(text=status)
-                btn_sendchng.place(relwidth=0.12)
+                btn_sendchng.place(relwidth=0.14)
                 resume_variables.set(conteud)
+                status_, conteud_ = self.backend.change_breach_plan(*lista_chngs_breach)
+                btn_sendchng.config(text=status_)
+                btn_sendchng.place(relwidth=0.14)
+                resume_variables.set(conteud_)
+                btn_sendchng.config(text="Save")
+                
             else:
                 #self.backend.running = True
                 # backend_hecras.numb_simulation_waiting += 1
@@ -356,17 +381,18 @@ class Aplication():
             text="Save", icon="save", bootstyle="success",
             command=send_changes
         )
-        btn_sendchng.place(relx=0.02, rely=0.72, relwidth=0.14, relheight=0.11)
+        btn_sendchng.place(relx=0.02, rely=0.75, relwidth=0.14, relheight=0.11)
 
         btn_start = ttk.Button(
             frame_run_window,
             text="Start", icon="caret-right-fill", bootstyle="info", command=call_run
         )
-        btn_start.place(relx=0.02, rely=0.84, relwidth=0.14, relheight=0.10)
+        btn_start.place(relx=0.02, rely=0.87, relwidth=0.14, relheight=0.10)
+
+
 
         #breach frame place
-        #no constructed yet the send value function to change d file
-        #on the file 'backend_hecras' there is the function to change, but not receive anything
+        #operating
         centerstat_var = StringVar()
         bottomwdth_var = StringVar()
         bottomelv_var = StringVar()
@@ -375,8 +401,6 @@ class Aplication():
         breachtm_var = StringVar()
         breachwr_var = StringVar()
         startingws_var = StringVar()
-
-
 
         txt_centerstat = Label(frame_breach, text='Center station:', font=('Arial', 10), anchor='w')
         txt_centerstat.place(relx=0.02, rely=0.08, relwidth=0.40, relheight=0.07)
