@@ -369,46 +369,50 @@ class Backend:
     @classmethod
     def _apply_breach_fields(cls, text: str, values: Iterable[Any]) -> str:
         values = list(values)
+        change = text
+
         if len(values) != 8:
             raise ValueError("Breach requer 8 campos.")
         if not any(cls._has_value(value) for value in values):
             return text
 
-        geom_match = re.search(r"(?m)^([ \t]*(?:Breach[ \t]+)?Geom[ \t]*=)([^\r\n]*)(\r?)$", text)
-        if not geom_match:
-            raise ValueError("Não foi encontrada uma linha Geom= no arquivo do plano.")
-        geom_values = geom_match.group(2).split(",")
-        if len(geom_values) < 10:
-            raise ValueError(
-                f"A linha Geom= possui {len(geom_values)} campos; eram esperados pelo menos 10."
-            )
+        abc = re.search(r"Geom=.*", change)
+        geom_lista = abc.group().replace("Geom=", "").split(",")
+        print(geom_lista)
+        abc_ = re.search(r"Start=.*", change)
+        string_ws = abc_.group().replace("Start=", "").split(",")
+        print(string_ws)
 
-        # Índices preservados da estrutura usada no arquivo .p## original.
-        geom_indices = {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 8, 6: 9}
-        for input_index, target_index in geom_indices.items():
-            if cls._has_value(values[input_index]):
-                geom_values[target_index] = str(values[input_index]).strip()
-        geom_replacement = geom_match.group(1) + ",".join(geom_values) + geom_match.group(3)
-        updated = text[: geom_match.start()] + geom_replacement + text[geom_match.end() :]
+        # keeping the oldest way of change breach data
+        # more variables for more simplicity of visualisation
+        geom_lista[0] = str(values[0])
+        geom_lista[1] = str(values[1])
+        geom_lista[2] = str(values[2])
+        geom_lista[3] = str(values[3])
+        geom_lista[4] = str(values[4])
+        geom_lista[8] = str(values[5])
+        geom_lista[9] = str(values[6])
+        string_ws[1] = str(values[7])
+        string_ws[-3] = str(values[7])
 
-        start_match = re.search(r"(?m)^([ \t]*(?:Breach[ \t]+)?Start[ \t]*=)([^\r\n]*)(\r?)$", updated)
-        starting_ws = values[7]
-        if cls._has_value(starting_ws):
-            if not start_match:
-                raise ValueError("Foi informado Starting WS, mas não existe uma linha Start=.")
-            start_values = start_match.group(2).split(",")
-            if len(start_values) < 6:
-                raise ValueError("A linha Start= não possui campos suficientes para Starting WS.")
-            # A estrutura legada utiliza o valor nos campos 2 e antepenúltimo.
-            start_values[1] = str(starting_ws).strip()
-            start_values[-3] = str(starting_ws).strip()
-            start_replacement = start_match.group(1) + ",".join(start_values) + start_match.group(3)
-            updated = (
-                updated[: start_match.start()]
-                + start_replacement
-                + updated[start_match.end() :]
-            )
-        return updated
+        if re.search(r"Geom=.*", change):
+            nova_lista = "Geom=" + ",".join(geom_lista)
+            change = re.sub(r"Geom=.*", nova_lista, text)
+
+        if re.search(r"Start=.*", change):
+            nova_lista_ = "Start=" + ",".join(string_ws)
+            change = re.sub(r"Start=.*", nova_lista_, change)
+
+        try:
+            print(change)
+            return change
+        except Exception as e:
+            print(f"Erro encontrado: {e}")
+
+
+
+
+
 
     @staticmethod
     def _write_plan(path: str, content: str) -> None:
