@@ -26,7 +26,8 @@ from backend_hecras_v2 import Backend
 # ----------------------------------------------------------------------
 # Paleta
 # ----------------------------------------------------------------------
-BG = "#101720"
+#BG = "#101720"
+BG="#CCCCCC"
 SIDEBAR = "#0A111A"
 PANEL = "#172330"
 PANEL_ALT = "#1C2B3A"
@@ -34,6 +35,7 @@ INPUT = "#0E1822"
 BORDER = "#2A4053"
 TEXT = "#F1F6FA"
 MUTED = "#9DB0C0"
+MUTED2 = "#424242"
 BLUE = "#1677B8"
 BLUE_HOVER = "#1D91D8"
 GREEN = "#16B98A"
@@ -120,21 +122,24 @@ class DamBreakApp:
         self.main = tk.Frame(shell, bg=BG)
         self.main.pack(side="left", fill="both", expand=True)
 
+        #LABORATORIO DE GNSS-IR E MODELAGEM HIDRODINAMICA DE PERNAMBUCO
+        #HyDROLOGIC 4ND GNSS-IR LAB UFPE
+        #HYDR4GNS-UFPE
         # Marca / identificação
         brand = tk.Frame(self.sidebar, bg=SIDEBAR)
-        brand.pack(fill="x", padx=20, pady=(24, 28))
+        brand.pack(fill="x", padx=18, pady=(24, 28))
         tk.Label(
-            brand, text="DB", bg=BLUE, fg="white", font=("Segoe UI", 17, "bold"),
-            width=3, height=1, pady=7
-        ).pack(anchor="w")
+            brand, text="HYDR4GNSS-UFPE", bg=BLUE, fg="white", font=("Segoe UI", 15, "bold"),
+            width=19, height=1, pady=5
+        ).pack(anchor="center")
         tk.Label(
-            brand, text="DAM BREAK", bg=SIDEBAR, fg=TEXT,
+            brand, text=" DAM BREAK ", bg=SIDEBAR, fg=TEXT,
             font=("Segoe UI Semibold", 14, "bold")
-        ).pack(anchor="w", pady=(12, 1))
+        ).pack(anchor="center", pady=(12, 1))
         tk.Label(
             brand, text="AUTOMATION WORKSPACE", bg=SIDEBAR, fg=MUTED,
             font=("Segoe UI", 8, "bold")
-        ).pack(anchor="w")
+        ).pack(anchor="center")
 
         tk.Label(
             self.sidebar, text="NAVEGAÇÃO", bg=SIDEBAR, fg="#71879A",
@@ -179,13 +184,13 @@ class DamBreakApp:
         title_block = tk.Frame(topbar, bg=BG)
         title_block.pack(side="left", fill="y")
         self.page_title_label = tk.Label(
-            title_block, text="Projeto", bg=BG, fg=TEXT,
+            title_block, text="Projeto", bg=BG, fg="black",
             font=("Segoe UI Semibold", 21, "bold")
         )
         self.page_title_label.pack(anchor="w")
         self.page_subtitle_label = tk.Label(
             title_block, text="Conecte o HEC-RAS e selecione o plano de cálculo.",
-            bg=BG, fg=MUTED, font=("Segoe UI", 9)
+            bg=BG, fg=MUTED2, font=("Segoe UI", 9)
         )
         self.page_subtitle_label.pack(anchor="w", pady=(4, 0))
 
@@ -459,7 +464,7 @@ class DamBreakApp:
 
         footer = tk.Frame(card, bg=PANEL)
         footer.pack(fill="x", padx=24, pady=(5, 20))
-        self._action_button(footer, "Salvar parâmetros", self._save_parameters, "green").pack(side="left")
+        self._action_button(footer, "Salvar parâmetros", self._save_parameters, "primary").pack(side="left")
         tk.Label(footer, text="A gravação é feita no arquivo de plano selecionado.",
                  bg=PANEL, fg=MUTED, font=("Segoe UI", 8)).pack(side="left", padx=14)
 
